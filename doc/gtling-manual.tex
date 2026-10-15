@@ -1,0 +1,497 @@
+% !TEX program = lualatex
+% gtling-manual.tex -- manual for gtling.sty, gtarticle.cls, gtbook.cls
+% and the talk template.  Build: make doc   (or latexmk in this folder)
+\documentclass[margins=normal, stamp=false, toc=flat]{gtarticle}
+
+\usepackage{fancyvrb}
+\fvset{fontsize=\small, xleftmargin=1em}
+\newcommand\cs[1]{\texttt{\textbackslash#1}}
+\newcommand\opt[1]{\texttt{\hyphenchar\font=`\= #1}}
+\newcommand\file[1]{\texttt{\hyphenchar\font=`\/ #1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+% Command tables: plain tabular, so \verb works in cells
+\newenvironment{cmdtable}
+  {\par\noindent\begin{tabular}{@{}P{0.37\linewidth}P{0.2\linewidth}P{0.37\linewidth}@{}}\toprule}
+  {\bottomrule\end{tabular}\par\medskip}
+\newenvironment{cmdtable2}
+  {\par\noindent\begin{tabular}{@{}P{0.37\linewidth}P{0.59\linewidth}@{}}\toprule}
+  {\bottomrule\end{tabular}\par\medskip}
+
+\title{gtling}
+\subtitle{Article, book and talk templates for linguistics\\
+  \normalsize gtling.sty \textperiodcentered\ gtarticle.cls
+  \textperiodcentered\ gtbook.cls \textperiodcentered\ colblanc talks}
+\author{George Tsoulas}
+\date{Version 1.0 \textperiodcentered\ 15 October 2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+% ======================================================================
+\section{Overview}
+
+Everything here is compiled with \textbf{LuaLaTeX}. There are three kinds of
+document, and they share one set of commands.
+
+\medskip
+\noindent\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+File & What it is \\
+\midrule
+\file{gtarticle.cls} & Papers, drafts, abstracts, handouts. KOMA-Script
+  \opt{scrartcl} with one set of key=value options. \\
+\file{gtbook.cls}    & Books, textbooks, lecture notes. KOMA-Script
+  \opt{scrbook}, with the same options (plus \opt{layout=tufte}). \\
+beamer + colblanc    & Talks. The colblanc theme stays as it is. \file{gtling.sty}
+  replaces the old \file{colblanc-preamble.tex}. \\
+\file{gtling.sty}    & The shared core: examples, trees, bibliography, tables and
+  all personal commands. Both classes load it, and talks load it with
+  \cs{usepackage}. \\
+\file{templates/}    & \file{article.tex}, \file{book.tex}, \file{chapter.tex},
+  \file{talk.tex}. Each lists every option, commented, with its possible values. \\
+\file{gtling.el}     & In the dotfiles. Inserts a template when you create a new
+  \file{.tex} file in Emacs. \\
+\bottomrule
+\end{tabularx}
+
+\paragraph{The 30-second version.} In Emacs, \texttt{C-x C-f new-paper.tex}.
+Pick \emph{article} at the prompt and accept the title. The GNU header goes in
+first, then the template. Save, and compile with \texttt{C-c C-c} (or
+\texttt{latexmk new-paper}). To change the look, uncomment an option at the top,
+for example \opt{mode=dark} or \opt{margins=narrow}.
+
+% ======================================================================
+\section{Where the files live}
+\label{sec:layout}
+
+\noindent\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Location & Contents \\
+\midrule
+\file{github.com/gtsoulas/gtling} & This package: classes, \file{gtling.sty},
+  templates, manual, tests. \\
+\file{\textasciitilde/texmf/tex/latex/misc/gtling} & The same repo, as a
+  \emph{git submodule} of your \file{texmf} repo (like \file{beamerthemecolblanc}).
+  TeX finds it here. Syncthing copies it to your other machines. \\
+\file{\textasciitilde/texmf/doc/latex/gtling} & A symlink to the \file{doc/} folder,
+  so \texttt{texdoc gtling-manual} works. \\
+\file{\textasciitilde/Projects/gtling} & Working copy for development (edit, test,
+  push). \\
+\file{\textasciitilde/.dotfiles/emacs/.emacs.d/gtling.el} & Emacs integration,
+  stowed into \file{\textasciitilde/.emacs.d}. Loaded from \file{init.el}. \\
+\file{\textasciitilde/.dotfiles/latex/.latexmkrc} & Already set to LuaLaTeX
+  (\opt{\$pdf\_mode = 4}) and biber. \\
+\bottomrule
+\end{tabularx}
+
+\paragraph{Why this split.} The classes and templates are \TeX{} material that
+needs to be on the \TeX{} search path, so they go in \file{texmf}. The templates
+stay next to the classes so their option lists can never drift out of sync.
+The Emacs code is editor configuration, so it goes in the dotfiles. It finds
+the templates through \texttt{kpsewhich gtling.sty}, so it works wherever
+\file{texmf} is.
+
+\paragraph{Updating.} Edit in \file{\textasciitilde/Projects/gtling}, run
+\texttt{make test}, commit and push. Then, in \file{\textasciitilde/texmf}:
+\begin{Verbatim}
+git submodule update --remote tex/latex/misc/gtling
+git commit -am "Update gtling submodule" && git push
+\end{Verbatim}
+
+\paragraph{New machine.} Clone \file{texmf} with
+\texttt{git clone --recurse-submodules}, or run \texttt{git submodule update --init}
+in an existing clone. Then run the dotfiles \file{install.sh}, which stows
+\file{gtling.el}.
+
+% ======================================================================
+\section{Emacs}
+
+\noindent\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Action & What happens \\
+\midrule
+Visit a new \file{.tex} file & \texttt{header2} inserts the GNU header. You are
+  then asked for a template: \emph{article, handout, book, chapter, talk,
+  talk (dark), none}. Next you are asked for a title (the default comes from
+  the file name). The template is inserted after the header's
+  \texttt{Code:} line, and point is left in the body. \\
+\emph{chapter} & Also asks for the master file. It sets \texttt{TeX-master}
+  and \texttt{\% !TEX root}, so \texttt{C-c C-c} in a chapter compiles the
+  book. \\
+\texttt{M-x gtling-insert-template} & Inserts a template at point at any
+  time. \\
+\texttt{M-x gtling-manual} & Opens this manual in Zathura. \\
+\texttt{M-x gtling-template-directory} & Shows where the templates are read
+  from. \\
+\bottomrule
+\end{tabularx}
+
+\smallskip\noindent
+Settings (\texttt{M-x customize-group gtling}):
+\begin{itemize}[nosep]
+\item \texttt{gtling-auto-insert}: \texttt{nil} turns off the prompt;
+\item \texttt{gtling-template-directory}: where to find the templates;
+\item \texttt{gtling-pdf-viewer}: the program \texttt{gtling-manual} uses.
+\end{itemize}
+Files whose names start with \file{\_} (such as
+AUCTeX's \file{\_region\_.tex}) never trigger the prompt.
+
+AUCTeX's default engine is now \texttt{luatex}. Old XeLaTeX files still
+compile with it in most cases. To pin one file to XeLaTeX, add
+\texttt{\%\%\% TeX-engine: xetex} to its local variables.
+
+% ======================================================================
+\section{Class options (gtarticle, gtbook)}
+\label{sec:options}
+
+Options go in \cs{documentclass[...]}. The first value listed is the default.
+An option given without a value means \opt{true}: \opt{anonymous} is the same
+as \opt{anonymous=true}.
+
+\subsection{Page}
+\noindent\begin{tabularx}{\linewidth}{@{}lP{3.4cm}Y@{}}
+\toprule
+Option & Values & Effect \\
+\midrule
+\opt{paper} & \opt{a4}, \opt{letter}, \opt{a5}, \opt{b5}, \opt{<w>:<h>} &
+  Paper size (KOMA). For a trade book: \opt{paper=156mm:234mm}. \\
+\opt{fontsize} & \opt{11pt}, \opt{10pt}, \opt{12pt}, any & Base font size (KOMA). \\
+\opt{margins} & \opt{normal}, \opt{tight}, \opt{narrow}, \opt{wide},
+  \opt{<length>} & \opt{normal} uses KOMA's typographic type area. The others
+  set all four margins to 15\,mm, 20\,mm, 35\,mm, or the length you give, e.g.
+  \opt{margins=3cm}. \\
+\opt{layout} & \opt{standard}, \opt{tufte} & \opt{tufte}: a narrow text block
+  with a wide outer margin. Footnotes become numbered sidenotes, and
+  \cs{marginnote} and \cs{sidenote} are available. With this layout,
+  \opt{margins} has no effect. \\
+\opt{sidenotes} & \opt{true}, \opt{false} & With \opt{layout=tufte}:
+  \opt{false} keeps ordinary footnotes. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Look}
+\noindent\begin{tabularx}{\linewidth}{@{}lP{3.4cm}Y@{}}
+\toprule
+\opt{mode} & \opt{light}, \opt{cream}, \opt{dark} & Background and text colours.
+  \opt{cream} and \opt{dark} use the colblanc palette (ivory paper; warm
+  near-black with cream type). Links, notes and accents adapt.
+  Shortcuts: \opt{dark}, \opt{cream}. \\
+\opt{spacing} & \opt{single}, \opt{onehalf}, \opt{double} & Line spacing
+  (setspace). \\
+\opt{font} & \opt{libertinus}, \opt{pagella}, \opt{termes}, \opt{garamond},
+  \opt{didot}, \opt{lm}, \opt{\{Family\}} & Matching serif, sans, mono and
+  math fonts. Any other value is used as the name of an installed font, e.g.
+  \opt{font=\{Brill\}}. Libertinus, EB Garamond, GFS Didot and Latin Modern
+  have Greek. Pagella and Termes do not. \\
+\opt{sansfont} & font name & Overrides the sans font. \\
+\opt{monofont} & font name & Overrides the monospace font. \\
+\opt{mathfont} & font name & Overrides the math font. Use an OpenType math
+  font, e.g. \opt{\{STIX Two Math\}}. \\
+\opt{headfont} & \opt{serif}, \opt{sans} & Font for headings. KOMA's own
+  default is sans. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Purpose}
+\noindent\begin{tabularx}{\linewidth}{@{}lP{3.4cm}Y@{}}
+\toprule
+\opt{handout} & flag (article only) & A compact title block with a rule.
+  Margins default to \opt{narrow}. \\
+\opt{anonymous} & flag & The author becomes ``Anonymous'', \cs{thanks} is
+  suppressed, the PDF author field is cleared, and \cs{gtanon\{\ldots\}}
+  prints [\textit{anonymised}]. \\
+\opt{linenumbers} & flag & Line numbers in the margin (lineno). \\
+\opt{stamp} & flag & Footer: \emph{Draft \textperiodcentered\ file.tex
+  \textperiodcentered\ compiled date, time}. \\
+\opt{final} & flag & Hides revision markup (\cref{sec:revision}): the same as
+  \opt{notes=hide}. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Links}
+\noindent\begin{tabularx}{\linewidth}{@{}lP{3.4cm}Y@{}}
+\toprule
+\opt{hyperref} & \opt{true}, \opt{false} & Loads hyperref and cleveref
+  (\cs{cref}) at the end of the preamble, after your own packages. \\
+\opt{colorlinks} & \opt{true}, \opt{false} & Coloured links (\opt{gtlink}). With
+  \opt{false}, links stay in the text colour and have no boxes. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Passed to gtling}
+All the options of \cref{sec:gtling-options} can be given to the class.
+
+\subsection{Passed to KOMA-Script}
+Any option the classes do not know goes to \opt{scrartcl}/\opt{scrbook}, so
+everything in the KOMA-Script guide (\texttt{texdoc scrguide-en}) works.
+Useful ones:
+\opt{DIV=12} (type area; larger means bigger text block),
+\opt{BCOR=8mm} (binding correction),
+\opt{parskip=half} (paragraph spacing instead of indentation),
+\opt{twoside}/\opt{twoside=false},
+\opt{open=any} (books: chapters can start on left pages),
+\opt{headings=small|normal|big},
+\opt{chapterprefix=true},
+\opt{titlepage},
+\opt{toc=bibliography},
+\opt{draft} (marks overfull lines).
+
+% ======================================================================
+\section{gtling options}
+\label{sec:gtling-options}
+
+For talks: \cs{usepackage[options]\{gtling\}}. For articles and books: put
+them in \cs{documentclass}.
+
+\noindent\begin{tabularx}{\linewidth}{@{}lP{3.4cm}Y@{}}
+\toprule
+Option & Values & Effect \\
+\midrule
+\opt{examples} & \opt{linguex}, \opt{expex}, \opt{gb4e}, \opt{none} & Numbered
+  examples. linguex is set up for (1a) references, not (1-a). \\
+\opt{trees} & \opt{forest}, \opt{none} & forest with its \opt{linguistics}
+  library. \\
+\opt{minsyn} & flag & Your \file{minsyn.sty} (workspace derivations). It brings
+  forest. Under colblanc, its colours follow the light or dark theme. \\
+\opt{bib} & \opt{natbib}, \opt{biblatex}, \opt{none} & The citation system.
+  \cs{printbib} prints the references with either one. \\
+\opt{bibstyle} & style name & Defaults to \opt{chicago} (natbib) or
+  \opt{authoryear} (biblatex). Journal \file{.bst} styles work with natbib:
+  \opt{linquiry2}, \opt{glossa}, \ldots\ With biblatex, \opt{unified} gives
+  LSA style and falls back to \opt{authoryear} if it is not installed. \\
+\opt{bibfile} & \opt{fbib}, comma list & \file{.bib} files, without the extension.
+  \opt{fbib} is your master file in \file{\textasciitilde/texmf/bibtex/bib}.
+  Example: \opt{bibfile=\{fbib,local\}}. \\
+\opt{notes} & \opt{show}, \opt{hide} & Revision markup; \opt{final} is the same as
+  \opt{notes=hide}. \\
+\opt{semindex} & any & The default superscript of \cs{sem}. Use
+  \opt{semindex=\{M,g\}} to reproduce older papers. \\
+\opt{tipa} & flag & Loads tipa for \cs{textipa} input. Otherwise type IPA
+  directly as Unicode (ʃ, ə, ŋ), which Libertinus supports. \\
+\opt{glosses} & \opt{true}, \opt{false} & Defines the gloss shortcuts
+  (\cref{sec:glosses}). \\
+\opt{lang} & \opt{british}, any babel name, \opt{none} & Main language. \opt{none}
+  leaves languages to you. \\
+\opt{greek} & \opt{true}, \opt{false} & Loads Greek, so
+  \cs{foreignlanguage\{greek\}\{\ldots\}} hyphenates correctly. Unicode Greek
+  displays without it. \\
+\bottomrule
+\end{tabularx}
+
+% ======================================================================
+\section{Commands}
+
+None of these commands overwrites an existing one. If a package or an old
+preamble already defines a name, gtling keeps that definition and notes it
+in the log.
+
+\subsection{Semantics}
+\begin{cmdtable}
+Input & Output & Notes \\
+\midrule
+\verb|\sem{dog}| & \sem{dog} & Denotation brackets. \\
+\verb|\sem[M,g]{dog}| & \sem[M,g]{dog} & With an index. The default index is
+  set by \opt{semindex}. \\
+\verb|\dbr{dog}| & \dbr{dog} & Always without an index. \\
+\verb|\tuple{a,b}| & \tuple{a,b} & Auto-sized angle brackets. \\
+\verb|\oset{a,b}| & \oset{a,b} & Fixed-size angle brackets. \\
+\verb|\setof{x \mid P(x)}| & \setof{x \mid P(x)} & Auto-sized braces. \\
+\verb|\set{a,b}| & \set{a,b} & Fixed-size braces. \\
+\verb|\card{A}| & \card{A} & Cardinality. \\
+\verb|\type{e,t}| & \type{e,t} & Semantic type. \\
+\verb|$P\tsub{e,t}$| & $P\tsub{e,t}$ & Type as a subscript. \\
+\verb|\lam{x}P(x)| & \lam{x}P(x) & Lambda prefix. \\
+\verb|\ve|, \verb|\Dox| & \ve, \Dox & Conjunction; Dox. \\
+\end{cmdtable}
+
+\subsection{Object language, glosses, syntax}
+\label{sec:glosses}
+\begin{cmdtable}
+\verb|\lx{tipota}| & \lx{tipota} & Object-language form. \\
+\verb|\transl{nothing}| & \transl{nothing} & Translation. \\
+\verb|\gl{acc.pl}| & \gl{acc.pl} & Any gloss, in small caps. \\
+\verb|\nom \acc \gen \dat \voc| & \nom\acc\gen\dat\voc & Case. \\
+\verb|\sg \pl \du| & \sg\pl\du & Number. \\
+\verb|\masc \fem \neut| & \masc\fem\neut & Gender (m, f, n). \\
+\verb|\past \pres \fut| & \past\pres\fut & Tense (pst, prs, fut). \\
+\verb|\pfv \ipfv \prf| & \pfv\ipfv\prf & Aspect. \\
+\verb|\subj \ind \imp| & \subj\ind\imp & Mood (sbjv, ind, imp). \\
+\verb|\cl \comp \foc \tpc| & \cl\comp\foc\tpc & Clitic, complementiser, focus,
+  topic. \\
+\verb|\NEG \DEF \indf \refl| & \NEG\DEF\indf\refl & Uppercase \cs{NEG} and
+  \cs{DEF} because \cs{neg} and \cs{def} are taken. \\
+\verb|\pass \agr \Q| & \pass\agr\Q & \\
+\verb|\xbar{T}| & \xbar{T} & Bar level. \\
+\verb|\trc{DP}| & \trc{DP} & Lower copy. \\
+\verb|\agree|, \verb|\chl| & \agree, \chl & \\
+\verb|\exlang{Greek}| & & In an example: puts the language name at the right
+  edge of its first line. \\
+\end{cmdtable}
+
+\subsection{Judgements and colour}
+\begin{cmdtable}
+\verb|\jok \jbad \jbadd| & \jok\ \jbad\ \jbadd & Fine, out, very bad. \\
+\verb|\jquest \jqquest| & \jquest\ \jqquest & Marginal. \\
+\verb|\ok \verybad \marginal| & \ok\ \verybad\ \marginal & Older aliases. \\
+\verb|\hl{key}| & \hl{key} & Highlight in the accent colour. \\
+\verb|\good{x} \bad{x}| & \good{x} \bad{x} & Coloured text (the colblanc
+  meaning of \cs{bad}). \\
+\verb|\ghost{x}| & \ghost{x} & Greyed out. \\
+\verb|\term{Agree}| & \term{Agree} & First mention of a technical term. On slides
+  it uses \cs{alert}. \cs{terminology} is the same. \\
+\end{cmdtable}
+
+\subsection{Revision markup}
+\label{sec:revision}
+These commands replace the \cs{renewcommand\{\cs{correct}\}\{\}} lines you used
+to comment in and out. A single option, \opt{final} (or \opt{notes=hide}),
+switches them all off.
+
+\begin{cmdtable2}
+Command & Shown / hidden (\opt{final}) \\
+\midrule
+\verb|\correct{text}| & A note in the margin with a bar. On slides it appears
+  inline in red. Hidden: nothing. \\
+\verb|\change{text}| & \textbf{Bold}. Hidden: plain text. \\
+\verb|\note{text}| & \textbf{[text]}. Hidden: nothing. Not available in beamer,
+  which uses \cs{note} for speaker notes. \\
+\verb|\gtnote[who]{text}| & A numbered query box (Q1, Q2, \ldots) for
+  co-authors. Hidden: nothing. \\
+\verb|\todo{text}| & todonotes. Hidden: disabled. Articles and books only. \\
+\verb|\str{text}| & \str{struck} text. Always shown. \\
+\verb|\ignore{text}| & Always dropped. \\
+\end{cmdtable2}
+
+\gtnote[GT]{An example query box.}
+
+\subsection{Citations, layout, anonymity}
+\begin{cmdtable2}
+\verb|\citeposs{key}| & Chomsky's (1995). Works with both natbib and biblatex. \\
+\verb|\citet \citep| \verb|\citeauthor \citeyear| & natbib commands. They also work
+  with biblatex, which is loaded with \opt{natbib=true}. \\
+\verb|\printbib| & The reference list, for either system. \\
+\verb|\gtanon{my 2019 paper}| & The text normally; [\textit{anonymised}] with
+  \opt{anonymous}. \\
+\verb|\BF{Label}| & A bold run-in label followed by a colon. \\
+\verb|\tab| & A 2\,em space. \\
+\verb|L{3cm} R{3cm} C{3cm}| & Fixed-width ragged-right, ragged-left and
+  centred table columns. \\
+\end{cmdtable2}
+
+\subsection{Talks only}
+\begin{cmdtable2}
+\verb|\revealfrom{2}{text}| & Ghosted before overlay 2, then shown in full. \\
+\verb|\revealon{2}{text}| & Shown in full only on overlay 2. \\
+\verb|\chain{head}{copy}| & A movement chain with the lower copy shaded. \\
+\verb|exblock| environment & An unnumbered, tinted example block. \\
+\verb|twocol| environment & \verb|\begin{twocol}{0.45}| left \verb|\midcol|
+  right \verb|\end{twocol}|. \\
+\end{cmdtable2}
+
+% ======================================================================
+\section{Talks}
+
+\begin{Verbatim}
+\documentclass[aspectratio=169, 11pt]{beamer}
+\usetheme{colblanc}                    % or \usetheme[dark]{colblanc}
+\usepackage[bib=biblatex, bibstyle=unified]{gtling}
+\end{Verbatim}
+
+\noindent Load the theme \emph{before} gtling. gtling then picks up the colblanc
+colours, styles forest trees in the theme accent, and matches minsyn's colours
+to the light or dark mode. It does not change the theme's fonts.
+
+\paragraph{Printable handout.} Add \opt{handout} to the beamer class options and
+uncomment the \texttt{pgfpages} lines in the template (2 or 4 slides per A4
+page).
+
+\paragraph{Speaker notes.} Use \cs{note\{\ldots\}} on frames, and add
+\begin{Verbatim}
+\setbeameroption{show notes on second screen=right}
+\end{Verbatim}
+
+\paragraph{From colblanc-preamble.} Older talks that \cs{input\{colblanc-preamble\}}
+are unaffected; that file stays in the colblanc repo. To convert one, replace
+the \cs{input} with the theme and \cs{usepackage\{gtling\}} lines above.
+\cs{jok}, \cs{hl}, \cs{chain}, \cs{revealfrom} and the rest keep their meaning.
+
+% ======================================================================
+\section{Books}
+
+The template sets up front matter, main matter and back matter. Put chapters in
+\file{chapters/} and \cs{include} them. In Emacs, each new chapter file gets
+the \emph{chapter} template, which points AUCTeX at the master file. Use
+\cs{includeonly\{chapters/ch03\}} to compile a single chapter.
+
+\opt{layout=tufte} gives the TextBook2 look: a wide outer margin, sidenotes,
+and running heads that extend over the margin. Try it with \opt{mode=cream}
+for reading on screen. For an index, uncomment the \texttt{imakeidx} line and
+\cs{printindex}.
+
+% ======================================================================
+\section{Recipes}
+
+\noindent\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Goal & Options \\
+\midrule
+Journal submission & \opt{anonymous, linenumbers, final, spacing=double,
+  bibstyle=linquiry2} (or the journal's \file{.bst}) \\
+Reading on screen at night & \opt{dark} (articles and books);
+  \cs{usetheme[dark]\{colblanc\}} (talks) \\
+Conference handout & \emph{handout} template, or \opt{handout, fontsize=10pt,
+  margins=tight} \\
+Draft for co-authors & \opt{stamp}, with \cs{gtnote} and \cs{correct} in the
+  text \\
+Camera-ready & \opt{final} \\
+Old \cs{sem} default index & \opt{semindex=\{M,g\}} \\
+Two bib files & \opt{bibfile=\{fbib,project\}} \\
+Journal class required & Use the journal's class (glossa, \ldots) with
+  \cs{usepackage[lang=none]\{gtling\}}; you keep your commands. \\
+\bottomrule
+\end{tabularx}
+
+% ======================================================================
+\section{Differences from the old preambles}
+
+The copied preambles across \file{\textasciitilde/Projects} sometimes defined
+the same command in different ways. These are the choices made here:
+
+\noindent\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Command & Decision \\
+\midrule
+\cs{sem} & One command: \cs{sem\{x\}} gives \sem{x}, and \cs{sem[M,g]\{x\}} gives
+  \sem[M,g]{x}. 117 old files used \cs{mbox} with a fixed default of $M,g$; to
+  reproduce that, use \opt{semindex=\{M,g\}}. \\
+\cs{bad} & Coloured text, as in colblanc. The judgement star is now \cs{jbad}. \\
+\cs{type} & Inline \type{e,t}. For a subscript, use \cs{tsub}. \\
+\cs{ve} & $\wedge$ (the 20-file majority), not \&. \\
+\cs{neg}, \cs{def} & Never redefined, because \LaTeX{} needs them. Use \cs{NEG}
+  and \cs{DEF} for the glosses. \\
+\cs{correct} etc. & Switched with \opt{final} instead of commented-out
+  \cs{renewcommand}s. \\
+\cs{pred}, \cs{na}, \cs{nun}, \cs{bc}, \ldots & Project-specific, so they are
+  not in gtling. Define them in the project's preamble. \\
+\file{gt-preamble.sty} & Superseded. It is left in \file{texmf} for old
+  files. \\
+\bottomrule
+\end{tabularx}
+
+% ======================================================================
+\section{Maintenance}
+
+\begin{Verbatim}
+make test     # compile every template with 16 option combinations
+make doc      # rebuild this manual
+\end{Verbatim}
+
+\noindent To add a command, put it in \file{gtling.sty} with \cs{gtl@new}, which
+leaves any existing definition alone. Add a row to this manual and a line to
+\file{tests/body.tex}. To add a class option, declare it in
+\file{gtclass.code.tex}, then list it in both templates and in
+\cref{sec:options}.
+
+\end{document}

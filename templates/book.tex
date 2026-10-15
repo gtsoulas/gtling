@@ -1,0 +1,81 @@
+% !TEX program = lualatex
+% ======================================================================
+%  gtbook: every option is listed below. Uncomment or edit as needed.
+%  Values: first one = default.  Manual: texdoc gtling-manual
+%  (in Emacs: M-x gtling-manual).  Compile: latexmk (LuaLaTeX).
+%  Chapters: put them in chapters/ and \include them below
+%  (in Emacs: new file -> "chapter" template).
+% ======================================================================
+\documentclass[
+  % --- Page ----------------------------------------------------------
+  % paper=a4,           % a4 | letter | a5 | b5 | <w>:<h>, e.g. 156mm:234mm
+  % fontsize=11pt,      % 10pt | 11pt | 12pt | any size
+  margins=normal,       % normal | tight | narrow | wide | <length>
+  % layout=tufte,       % standard | tufte (wide margin + sidenotes)
+  % sidenotes=false,    % with layout=tufte: keep ordinary footnotes
+  % BCOR=8mm,           % binding correction (printed books)
+  % open=any,           % right | any  (where chapters start)
+  % twoside=false,      % one-sided (screen reading)
+  % --- Look ----------------------------------------------------------
+  mode=light,           % light | cream | dark  (background colour)
+  % spacing=onehalf,    % single | onehalf | double
+  % font=libertinus,    % libertinus | pagella | termes | garamond | didot
+  %                     %   | lm | {Any Installed Family}
+  % sansfont={Libertinus Sans}, monofont={Libertinus Mono},
+  % mathfont={Libertinus Math},
+  % headfont=sans,      % serif | sans  (chapter/section headings)
+  % headings=normal,    % small | normal | big  (KOMA heading sizes)
+  % chapterprefix=true, % "Chapter 1" line above chapter titles
+  % --- Purpose -------------------------------------------------------
+  % anonymous,          % hide author; \gtanon{self-citation}
+  % linenumbers,        % line numbers for reviewers / editors
+  % stamp,              % footer: file name + compile date/time
+  % final,              % hide \correct \note \gtnote \todo; \change -> plain
+  % --- Linguistics (passed to gtling) ---------------------------------
+  % examples=linguex,   % linguex | expex | gb4e | none
+  % trees=forest,       % forest | none
+  % minsyn,             % minimalist workspace derivations (minsyn.sty)
+  % bib=natbib,         % natbib | biblatex | none
+  % bibstyle=chicago,   % natbib: chicago, linquiry2, ...
+  %                     % biblatex: authoryear, unified, ...
+  % bibfile={fbib},     % comma list, no .bib
+  % semindex={M,g},     % default superscript of \sem
+  % tipa, glosses=false, lang=british, greek=false,
+  % --- Links ---------------------------------------------------------
+  % hyperref=false, colorlinks=false,
+  % --- Anything else KOMA-Script scrbook understands ------------------
+  % DIV=12, parskip=half, toc=bibliography, toc=index, draft,
+]{gtbook}
+
+% --- Project-specific packages and commands --------------------------
+% \usepackage{imakeidx}\makeindex[intoc]   % index: \index{term}
+
+
+\title{<<TITLE>>}
+% \subtitle{}
+\author{<<AUTHOR>>}
+% \publishers{Cambridge University Press}
+\date{<<DATE>>}
+
+% \includeonly{chapters/ch01}   % compile selected chapters only
+
+\begin{document}
+
+\frontmatter
+\maketitle
+\tableofcontents
+% \chapter{Preface}
+
+\mainmatter
+\chapter{Introduction}
+\label{ch:intro}
+
+<<POINT>>
+
+% \include{chapters/ch01}
+% \include{chapters/ch02}
+
+\backmatter
+\printbib
+% \printindex
+\end{document}

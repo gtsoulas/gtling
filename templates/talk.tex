@@ -1,0 +1,62 @@
+% !TEX program = lualatex
+% ======================================================================
+%  Talk: beamer + colblanc theme + gtling. Every option is listed below.
+%  Values: first one = default.  Manual: texdoc gtling-manual
+%  (in Emacs: M-x gtling-manual).  Compile: latexmk (LuaLaTeX).
+% ======================================================================
+\documentclass[
+  aspectratio=169,      % 169 | 1610 | 43
+  11pt,                 % 10pt | 11pt | 12pt
+  % handout,            % flatten overlays for a printable version
+  % t,                  % top-align frame content (default: centred)
+]{beamer}
+
+% --- Theme: light (cream paper) or dark ------------------------------
+\usetheme{colblanc}
+% \usetheme[dark]{colblanc}
+
+% --- Linguistics toolkit ---------------------------------------------
+\usepackage[
+  bib=biblatex,         % natbib | biblatex | none
+  bibstyle=unified,     % LSA style (falls back to authoryear)
+  % bibfile={fbib},     % comma list, no .bib
+  % examples=linguex,   % linguex | expex | gb4e | none
+  % trees=forest,       % forest | none
+  % minsyn,             % workspace derivations, coloured to match theme
+  % semindex={M,g},     % default superscript of \sem
+  % final,              % hide \correct \change markup
+  % tipa, glosses=false, lang=british, greek=false,
+]{gtling}
+
+% --- Printable handout: 2 or 4 slides per A4 page (with handout above)
+% \usepackage{pgfpages}
+% \pgfpagesuselayout{2 on 1}[a4paper, border shrink=5mm]
+% --- Speaker notes (\note{...}) on a second screen
+% \setbeameroption{show notes on second screen=right}
+
+% --- Project-specific packages and commands --------------------------
+
+
+\title{<<TITLE>>}
+% \subtitle{}
+\author{<<AUTHOR>>}
+\institute{University of York}
+\date{<<DATE>>}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\section{Introduction}
+
+\begin{frame}{Introduction}
+  <<POINT>>
+\end{frame}
+
+\begin{frame}[allowframebreaks]{References}
+  \printbib
+\end{frame}
+
+\end{document}

@@ -1,0 +1,70 @@
+% !TEX program = lualatex
+% ======================================================================
+%  gtarticle: every option is listed below. Uncomment or edit as needed.
+%  Values: first one = default.  Manual: texdoc gtling-manual
+%  (in Emacs: M-x gtling-manual).  Compile: latexmk (LuaLaTeX).
+% ======================================================================
+\documentclass[
+  % --- Page ----------------------------------------------------------
+  % paper=a4,           % a4 | letter | a5 | <w>:<h>, e.g. 170mm:240mm
+  % fontsize=11pt,      % 10pt | 11pt | 12pt | any size
+  margins=normal,       % normal | tight | narrow | wide | <length>, e.g. 3cm
+  % layout=tufte,       % standard | tufte (wide margin + sidenotes)
+  % sidenotes=false,    % with layout=tufte: keep ordinary footnotes
+  % --- Look ----------------------------------------------------------
+  mode=light,           % light | cream | dark  (background colour)
+  % spacing=onehalf,    % single | onehalf | double
+  % font=libertinus,    % libertinus | pagella | termes | garamond | didot
+  %                     %   | lm | {Any Installed Family}
+  % sansfont={Libertinus Sans}, monofont={Libertinus Mono},
+  % mathfont={Libertinus Math},
+  % headfont=sans,      % serif | sans  (section headings)
+  % --- Purpose -------------------------------------------------------
+  % handout,            % compact title block, narrow margins
+  % anonymous,          % hide author for review; \gtanon{self-citation}
+  % linenumbers,        % line numbers for reviewers
+  % stamp,              % footer: file name + compile date/time
+  % final,              % hide \correct \note \gtnote \todo; \change -> plain
+  % --- Linguistics (passed to gtling) ---------------------------------
+  % examples=linguex,   % linguex | expex | gb4e | none
+  % trees=forest,       % forest | none
+  % minsyn,             % minimalist workspace derivations (minsyn.sty)
+  % bib=natbib,         % natbib | biblatex | none
+  % bibstyle=chicago,   % natbib: chicago, linquiry2, glossa, ...
+  %                     % biblatex: authoryear, unified, ...
+  % bibfile={fbib},     % comma list, no .bib (fbib = ~/texmf master)
+  % semindex={M,g},     % default superscript of \sem
+  % tipa,               % load tipa (legacy \textipa input)
+  % glosses=false,      % don't define \nom \acc \pl ... shortcuts
+  % lang=british,       % babel main language | none
+  % greek=false,        % don't load Greek
+  % --- Links ---------------------------------------------------------
+  % hyperref=false,     % don't load hyperref/cleveref
+  % colorlinks=false,   % links in text colour
+  % --- Anything KOMA-Script scrartcl understands ----------------------
+  % DIV=12, BCOR=0mm, parskip=half, twoside, titlepage, draft,
+]{gtarticle}
+
+% --- Project-specific packages and commands --------------------------
+
+
+\title{<<TITLE>>}
+% \subtitle{}
+\author{<<AUTHOR>>%
+  % \thanks{University of York}
+}
+\date{<<DATE>>}
+
+\begin{document}
+\maketitle
+
+% \begin{abstract}
+% \end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+<<POINT>>
+
+\printbib
+\end{document}
