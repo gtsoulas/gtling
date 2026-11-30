@@ -14,6 +14,7 @@ cases=(
   "article-dark-tufte|article|s/mode=light,/mode=dark,layout=tufte,/"
   "article-cream-handout|article|s/mode=light,/mode=cream,handout,stamp,linenumbers,anonymous,spacing=onehalf,/"
   "article-narrow-final-biblatex|article|s/margins=normal,/margins=narrow,final,bib=biblatex,/"
+  "article-biblatex-unified|article|s/margins=normal,/bib=biblatex,bibstyle=unified,/"
   "article-3cm-garamond|article|s/margins=normal,/margins=3cm,font=garamond,headfont=sans,/"
   "article-pagella-expex|article|s/margins=normal,/font=pagella,examples=expex,/"
   "article-didot-gb4e|article|s/margins=normal,/font=didot,examples=gb4e,/|body-gb4e"
