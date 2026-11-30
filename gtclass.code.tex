@@ -273,6 +273,11 @@
 % -----------------------------------------------------------------------
 \newcommand\gt@setupextras{%
   \ifgt@hyperref
+    % biblatex decides in its own end-of-preamble code (the same hook)
+    % whether hyperref is there.  Our chunk has to run first: otherwise
+    % citations are not linked, and bibstyle=unified stops with an
+    % undefined \blx@sfsave.
+    \DeclareHookRule{begindocument/before}{gtclass}{before}{biblatex}%
     \AddToHook{begindocument/before}[gtclass]{%
       \@ifpackageloaded{hyperref}{}{\RequirePackage{hyperref}}%
       \ifgt@colorlinks\hypersetup{colorlinks=true}\else\hypersetup{hidelinks}\fi
