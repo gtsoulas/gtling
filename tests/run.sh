@@ -18,7 +18,7 @@ cases=(
   "article-3cm-garamond|article|s/margins=normal,/margins=3cm,font=garamond,headfont=sans,/"
   "article-pagella-expex|article|s/margins=normal,/font=pagella,examples=expex,/"
   "article-didot-gb4e|article|s/margins=normal,/font=didot,examples=gb4e,/|body-gb4e"
-  "article-lm-minsyn-letter|article|s/margins=normal,/font=lm,minsyn,paper=letter,fontsize=12pt,/"
+  "article-lm-minsyn-letter|article|s/margins=normal,/font=lm,minsyn,paper=letter,fontsize=12pt,/|body-minsyn"
   "article-wide-double|article|s/margins=normal,/margins=wide,spacing=double,semindex={M,g},/"
   "article-tight-nolinks|article|s/margins=normal,/margins=tight,colorlinks=false,glosses=false,greek=false,/|body-plain"
   "book-default|book|"

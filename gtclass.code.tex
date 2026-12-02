@@ -20,11 +20,20 @@
 \ExplSyntaxOn
 \clist_new:N \g__gt_pass_clist
 
-% Forward a key unchanged to gtling.sty
+% Forward a key unchanged to gtling.sty.  A key given without a value is
+% forwarded bare, so that gtling's own .default applies: forwarding it as
+% `key={}' made `minsyn' (and tipa, glosses, greek) a silent no-op.
 \cs_new_protected:Npn \__gt_forward:n #1
   {
     \keys_define:nn { gtclass }
-      { #1 .code:n = { \PassOptionsToPackage { #1 = {##1} } { gtling } } }
+      {
+        #1 .code:n =
+          {
+            \tl_if_blank:nTF {##1}
+              { \PassOptionsToPackage { #1 } { gtling } }
+              { \PassOptionsToPackage { #1 = {##1} } { gtling } }
+          }
+      }
   }
 \clist_map_function:nN
   { examples, trees, minsyn, bib, bibstyle, bibfile, notes,
